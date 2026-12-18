@@ -27,11 +27,13 @@
       <strong>🎧 DJ Coach</strong>
       <select id="lesson"></select>
       <button id="start">Começar</button>
+      <button id="transBtn" title="Escolher uma transição">🎚 Transições</button>
       <label>BPM <input id="bpm" type="number" value="124" min="60" max="200"></label>
       <button id="prev" title="Voltar um passo (⌘⇧←)">◀</button>
       <button id="next" title="Pular passo (⌘⇧→)">▶</button>
       <button id="settings" title="Ajustes">⚙</button>
       <button id="quit" title="Fechar o DJ Coach (⌘⇧Q)">✕</button>
+      <div id="transPanel" class="settings trans"></div>
       <div id="settingsPanel" class="settings">
         <div>Deck tocando agora:
           <label><input type="radio" name="playingDeck" value="A"> A</label>

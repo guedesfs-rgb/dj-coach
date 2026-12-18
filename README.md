@@ -47,14 +47,29 @@ controladora, dá para testar clicando e arrastando nos controles do desenho.
 ## Lições
 
 1. **Conhecendo a controladora:** play, volume, crossfader, grave, filtro, load e pré-escuta.
-2. **Primeira transição (troca de grave):** marca o começo da música nova num hot cue, entra em 16 batidas, troca de grave e tira a música antiga.
-3. **Saída com filtro:** filtro abafando a música antiga e corte seco no compasso.
+2. **Modo livre:** log + dicas na hora (graves embolando, entrada sem SYNC, filtro esquecido, crossfader fechando um deck, dois decks no máximo há muito tempo).
+
+## Transições (botão 🎚 Transições)
+
+O botão **🎚 Transições** abre a lista de transições com nome. Clique em uma e ela já
+começa na pista estilo Guitar Hero.
+
+| Transição | Dificuldade | Como é |
+| --- | --- | --- |
+| **Troca de grave** | ●○○ | A clássica: a nova entra sem grave e os graves trocam no "1". |
+| **Saída com filtro** | ●○○ | A antiga fica abafada e sai num corte seco. |
+| **Virada de crossfader** | ●○○ | Os dois volumes no topo e o crossfader passa de um lado para o outro. |
+| **Corte seco no drop** | ●●○ | A nova entra de uma vez já no drop, e a antiga some no mesmo instante. |
+| **Saída com eco** | ●●○ | A antiga sai com o ECHO do Serato e a nova entra forte logo depois. |
+| **Mix longo (médios e graves)** | ●●● | 8 compassos juntas: primeiro trocam os médios, depois os graves. |
 
 Nas transições o app detecta qual deck está tocando e usa o outro para a música nova
 (se ele errar, troque em **⚙ → Deck tocando agora**). Com o **Sem pressa** ligado (padrão, em ⚙), os passos esperam
 você e o relógio anda em compassos inteiros para sempre sobrar tempo de ler e fazer;
 o cartão também mostra o passo seguinte.
-4. **Modo livre:** log + dicas na hora (graves embolando, entrada sem SYNC, filtro esquecido, crossfader fechando um deck, dois decks no máximo há muito tempo).
+
+Para criar uma transição nova, copie uma das entradas com `trans: {...}` em `src/lessons.js`:
+ela aparece sozinha na lista.
 
 ## Como funciona
 
