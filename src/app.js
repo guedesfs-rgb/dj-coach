@@ -32,6 +32,11 @@ addCtl({ id: "browse", type: "enc", x: 500, y: 38, label: "BROWSE" });
 addCtl({ id: "load.A", type: "btn", small: true, x: 500, y: 92, w: 52, h: 22, label: "LOAD A", deck: "A" });
 addCtl({ id: "load.B", type: "btn", small: true, x: 500, y: 124, w: 52, h: 22, label: "LOAD B", deck: "B" });
 addCtl({ id: "xfader", type: "hfader", x: 500, y: 418, w: 130, label: "CROSSFADER" });
+// Efeitos: alavanca de cada deck, botão de efeito (ECHO etc.) e knob de intensidade.
+addCtl({ id: "fx.A", type: "sw", small: true, x: 60, y: 26, w: 56, h: 22, label: "FX A ↑", deck: "A" });
+addCtl({ id: "fx.B", type: "sw", small: true, x: 680, y: 26, w: 56, h: 22, label: "FX B ↑", deck: "B" });
+addCtl({ id: "fx.select", type: "btn", small: true, x: 130, y: 26, w: 56, h: 22, label: "EFEITO" });
+addCtl({ id: "fx.wet", type: "knob", x: 300, y: 30, label: "FX" });
 
 const svg = $("#ctl");
 const NS = "http://www.w3.org/2000/svg";
@@ -48,7 +53,7 @@ const DEFAULT = { knob: 64, enc: 0, jog: 0, vfader: 0, hfader: 64 };
 for (const c of Object.values(CTL)) {
   const g = el("g", { class: `ctl t-${c.type} ${c.deck ? "d" + c.deck : ""}`, "data-id": c.id });
   let update = () => {};
-  if (c.type === "btn" || c.type === "pad") {
+  if (c.type === "btn" || c.type === "pad" || c.type === "sw") {
     const w = c.w || (c.type === "pad" ? 54 : 62);
     const h = c.h || (c.type === "pad" ? 42 : 34);
     el("rect", { x: c.x - w / 2, y: c.y - h / 2, width: w, height: h, rx: 6, class: "body" }, g);
@@ -94,6 +99,7 @@ for (const c of Object.values(CTL)) {
   g.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     g.setPointerCapture(e.pointerId);
+    if (c.type === "sw") return input({ id: c.id, kind: "abs", v: S[c.id] > 0 ? 0 : 127, sim: 1 });
     if (c.type === "btn" || c.type === "pad") return input({ id: c.id, kind: "press", v: 127, sim: 1 });
     let lx = e.clientX, ly = e.clientY;
     const move = (m) => {
@@ -121,7 +127,7 @@ for (const c of Object.values(CTL)) {
     e.preventDefault();
     const d = e.deltaY < 0 ? 1 : -1;
     if (c.type === "jog" || c.type === "enc") return input({ id: c.id, kind: "rel", v: d, sim: 1 });
-    if (c.type === "btn" || c.type === "pad") return;
+    if (c.type === "btn" || c.type === "pad" || c.type === "sw") return;
     const cur = S[c.id] ?? DEFAULT[c.type];
     input({ id: c.id, kind: "abs", v: Math.max(0, Math.min(127, cur + d * 6)), sim: 1 });
   }, { passive: false });
@@ -277,6 +283,7 @@ function startLesson(key) {
   for (const k in rampErr) delete rampErr[k];
   L.steps.forEach((s) => { s.state = null; s.grade = null; });
   waitInput = false;
+  renderTrans();
   log("▶ Lição: " + L.name + (L.build ? ` (Deck ${L.dir} tocando)` : ""), "lesson");
   renderStep();
   evaluate(null);
@@ -468,7 +475,7 @@ function drawLane(b) {
   ["DECK A", "MIXER", "DECK B"].forEach((t, i) => cx.fillText(t, i * lw + lw / 2, H - 16));
   if (b == null && L && L.steps.some((s) => s.at !== undefined)) {
     cx.fillStyle = "#cbd2e0";
-    cx.fillText("A pista começa quando você der PLAY no Deck B", W / 2, 22);
+    cx.fillText(`A pista começa quando você der PLAY no Deck ${L.dir === "A" ? "B" : "A"}`, W / 2, 22);
   }
 }
 
@@ -529,10 +536,40 @@ function tick() {
 const sel = $("#lesson");
 for (const [k, l] of Object.entries(LESSONS)) sel.add(new Option(l.name, k));
 $("#start").onclick = () => { dirOverride = null; startLesson(sel.value); };
+
+// Lista de transições (🎚): cada uma abre direto na pista estilo Guitar Hero.
+const transPanel = $("#transPanel");
+function renderTrans() {
+  transPanel.innerHTML = '<div class="trans-head">Escolha uma transição <small>(usa o deck parado para a música nova)</small></div>';
+  Object.entries(LESSONS)
+    .filter(([, l]) => l.trans)
+    .sort((a, b) => a[1].trans.level - b[1].trans.level)
+    .forEach(([k, l]) => {
+      const b = document.createElement("button");
+      b.className = "trans-item" + (L === l ? " active" : "");
+      const lv = "●".repeat(l.trans.level) + "○".repeat(3 - l.trans.level);
+      b.innerHTML = `<span class="trans-top"><b>${l.name}</b><span class="lv" title="Dificuldade">${lv}</span></span>` +
+        `<span class="trans-desc">${l.trans.desc}</span>` +
+        `<span class="trans-meta">${l.trans.vibe} · ${(n => n + (n > 1 ? " compassos" : " compasso"))(Math.max(1, Math.round(l.trans.beats / 4)))}</span>`;
+      b.onclick = () => {
+        transPanel.classList.remove("open");
+        dirOverride = null;
+        startLesson(k);
+      };
+      transPanel.appendChild(b);
+    });
+}
+$("#transBtn").onclick = () => {
+  $("#settingsPanel").classList.remove("open");
+  transPanel.classList.toggle("open");
+};
 $("#clear").onclick = () => { logEl.innerHTML = ""; lastLog = null; };
 $("#prev").onclick = prevStep;
 // Ajustes (⚙): deck tocando, sem pressa e desenho da controladora.
-$("#settings").onclick = () => $("#settingsPanel").classList.toggle("open");
+$("#settings").onclick = () => {
+  transPanel.classList.remove("open");
+  $("#settingsPanel").classList.toggle("open");
+};
 document.querySelectorAll("input[name=playingDeck]").forEach((r) =>
   r.addEventListener("change", () => {
     dirOverride = r.value;

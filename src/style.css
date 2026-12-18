@@ -39,6 +39,17 @@ main { display: grid; grid-template-columns: 380px 1fr; gap: 16px; padding: 16px
 .settings { display: none; flex-basis: 100%; flex-direction: column; gap: 6px; padding: 8px 10px; margin-top: 4px; background: #1b2029; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
 .settings.open { display: flex; }
 .settings small { color: var(--mut); }
+#transBtn { background: #7c3aed; border-color: #7c3aed; }
+.trans { max-height: 52vh; overflow-y: auto; }
+.trans-head { font-weight: 700; }
+.trans-item { display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-align: left; padding: 8px 10px; background: #1f2430; }
+.trans-item:hover { border-color: var(--hl); }
+.trans-item.active { border-color: #7c3aed; background: #2a2140; }
+.trans-top { display: flex; justify-content: space-between; gap: 8px; }
+.trans-top b { color: var(--hl); font-size: 14px; }
+.trans-top .lv { color: var(--hl); letter-spacing: 2px; font-size: 11px; }
+.trans-desc { color: #cbd2e0; font-size: 12.5px; }
+.trans-meta { color: var(--mut); font-size: 11.5px; }
 .meta { margin-top: 10px; min-height: 28px; color: var(--mut); }
 .count { font-size: 22px; font-weight: 800; color: var(--txt); }
 .count.now { color: var(--hl); }
